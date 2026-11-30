@@ -1063,7 +1063,7 @@ const ACTS={
  offer:{ok:(a,o)=>o&&a===G.cur&&o.a===G.cur,run(o){o=cleanOffer(o);if(!o||busy||G.offer||G.auction)return;const e=tradeError(o);if(e){log('Échange impossible : '+e);render();return}G.offer=o;log(`📨 ${G.players[o.a].name} propose un échange à ${G.players[o.b].name}.`);render()}},
  accept:{ok:a=>!!G.offer&&a===G.offer.b,run(){const o=G.offer;if(!o)return;const e=tradeError(o);G.offer=null;if(e)log('Échange impossible : '+e);else doTrade(o);render()}},
  refuse:{ok:a=>!!G.offer&&(a===G.offer.b||a===G.offer.a),run(){const o=G.offer;if(!o)return;G.offer=null;log(`❌ Échange refusé ou annulé entre ${G.players[o.a].name} et ${G.players[o.b].name}.`);sfx('bad');render()}},
- pause:{ok:(a,pi)=>a===pi,run(pi,on){on=!!on;if(G.paused===on)return;const who=pi!=null&&G.players[pi]?G.players[pi].name:'';G.paused=on;G.pausedBy=on?who:'';log(on?`⏸ ${who||'Un joueur'} a mis le chrono en pause.`:`▶ ${who||'Un joueur'} a relancé le chrono.`);sfx('coin');render()}},
+ pause:{ok:a=>isHost()&&a===net.me,run(pi,on){on=!!on;if(G.paused===on)return;const who=pi!=null&&G.players[pi]?G.players[pi].name:'';G.paused=on;G.pausedBy=on?who:'';log(on?`⏸ ${who||'Un joueur'} a mis le chrono en pause.`:`▶ ${who||'Un joueur'} a relancé le chrono.`);sfx('coin');render()}},
  set:{ok:()=>true,run(k,v){if(k==='speed'&&[90,170,260].includes(v))G.settings.speed=v;if(k==='bg'&&isInt(v))G.settings.bg=((v%BGS.length)+BGS.length)%BGS.length;render()}},
  endGame:{ok:a=>a===net.me,run(){if(G.over>=0)return;const r=alive().sort((x,y)=>worth(y)-worth(x));G.over=r[0].id;log(`🏆 Partie terminée : ${r[0].name} est le plus riche avec ${fmt(worth(r[0]))}.`);sfx('win');render()}}
 };
@@ -1449,12 +1449,12 @@ document.addEventListener('keydown',e=>{
 /* ---------- Chrono par tour & enchères automatiques ---------- */
 const AU_START=12, AU_BID=8;
 const mmss=v=>Math.floor(v/60)+':'+String(v%60).padStart(2,'0');
-const pauseBtn=()=>{const me=isOnline()?net.me:null;if(isOnline()&&(me==null||!G.players[me]||G.players[me].bankrupt))return'';return G.paused?`<button class="sm green pbtn" data-mod="pause" data-b="0">▶ Reprendre</button>`:`<button class="sm alt pbtn" data-mod="pause" data-b="1">⏸ Pause</button>`};
+const pauseBtn=()=>{if(isClient())return'';return G.paused?`<button class="sm green pbtn" data-mod="pause" data-b="0">▶ Reprendre</button>`:`<button class="sm alt pbtn" data-mod="pause" data-b="1">⏸ Pause</button>`};
 function updTimer(){
  if(!G)return;
  const el=$('#timer');
  if(el){const tot=G.settings.timer||60,v=Math.max(0,G.timeLeft||0);
-  $('#timerTxt').textContent=G.paused?`⏸ En pause${G.pausedBy?' ('+G.pausedBy+')':''} · ${mmss(v)}`:G.auto?'⏰ Temps écoulé : le tour se termine automatiquement':(G.auction?'⏸ Chrono en pause (enchères)':(busy?'⏸ ':'⏱ ')+mmss(v));
+  $('#timerTxt').textContent=G.paused?`⏸ En pause${G.pausedBy?' ('+G.pausedBy+')':''} · ${mmss(v)}`:G.auto?'⏰ Temps écoulé : le tour se termine automatiquement':(G.auction?'⏱ Enchères en cours':'⏱ '+mmss(v));
   $('#timerBar').style.width=(G.auto?0:v/tot*100)+'%';el.classList.toggle('low',!G.auto&&v<=10)}
  const au=$('#auT');if(au&&G.auction)au.innerHTML=G.paused?`⏸ Enchères en pause · ${Math.max(0,G.auction.t)} s`:`⏱ Adjugé dans <b>${Math.max(0,G.auction.t)}</b> s au plus offrant`;
 }
@@ -1495,6 +1495,8 @@ function tick(){
  updTimer();bcast({t:'tm',v:G.timeLeft,auto:G.auto});
 }
 setInterval(tick,1000);
+// l'hôte renvoie régulièrement l'état complet : si un message s'est perdu en route, l'écran des autres se remet à jour tout seul
+setInterval(()=>{if(isHost()&&net.started&&G&&!busy&&Object.keys(net.conns).length)bcast({t:'state',G:Object.assign({},G,{log:G.log.slice(0,40)}),busy,rolling,hop:hopId,fx:[],on:onlineIds()})},2500);
 window.addEventListener('pagehide',()=>{try{net.host&&net.host.close()}catch(e){}});
 window.addEventListener('beforeunload',e=>{if(isHost()&&net.started&&G&&G.over<0){e.preventDefault();e.returnValue=''}});
 window.__souk={get G(){return G},net,doRoll,act,runAct,finishStep};
