@@ -707,6 +707,7 @@ function clientRecv(d){
   G=d.G;busy=d.busy;rolling=d.rolling;hopId=d.hop;net.on=d.on||[];FX=FX.concat(d.fx||[]);
   if($('#game').hidden)showGameUI();else render();return;
  }
+ if(d.t==='lt'){if(!G)return;G.players.forEach((p,i)=>{p.pos=d.pos[i];p.money=d.money[i];p.inJail=d.jail[i]});G.dice=d.dice;G.msg=d.msg;G.cur=d.cur;G.pot=d.pot;busy=d.busy;rolling=d.rolling;hopId=d.hop;FX=FX.concat(d.fx||[]);render();return}
  if(d.t==='tm'){if(G){G.timeLeft=d.v;if(G.auction&&d.a!=null)G.auction.t=d.a;G.auto=d.auto;updTimer()}return}
  if(d.t==='ev'){if(d.e==='snd'&&snd[d.n])snd[d.n](...(Array.isArray(d.a)?d.a:[]));if(d.e==='anim'&&ANIM[d.n])ANIM[d.n](...(d.a||[]));return}
 }
@@ -821,7 +822,7 @@ const ANIM={
   document.body.append(el);snd.train();
   if(RM){el.style.transform=`translate(${tx}px,${ty}px)`}
   else await el.animate([{transform:`translate(${x-95}px,${y-95}px) scale(0)`,opacity:0},{transform:`translate(${tx}px,${ty}px) scale(1.1)`,opacity:1,offset:.6},{transform:`translate(${tx}px,${ty}px) scale(1)`,opacity:1}],{duration:650,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'both'}).finished.catch(()=>{});
-  await sleep(2600);
+  await sleep(1900);
   if(!RM)await el.animate([{transform:`translate(${tx}px,${ty}px)`,opacity:1},{transform:`translate(${tx+400}px,${ty}px)`,opacity:0}],{duration:500,easing:'ease-in',fill:'both'}).finished.catch(()=>{});
   el.remove();
  },
@@ -833,7 +834,7 @@ const ANIM={
   document.body.append(el);snd.poop();
   if(RM){el.style.transform=`translate(${tx}px,${ty}px)`}
   else await el.animate([{transform:`translate(${x-95}px,${y-95}px) scale(0)`,opacity:0},{transform:`translate(${tx}px,${ty}px) scale(1.15,.9)`,opacity:1,offset:.6},{transform:`translate(${tx}px,${ty}px) scale(1)`,opacity:1}],{duration:600,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'both'}).finished.catch(()=>{});
-  await sleep(1900);
+  await sleep(1300);
   if(!RM)await el.animate([{transform:`translate(${tx}px,${ty}px) scale(1) rotate(0)`,opacity:1},{transform:`translate(${x-95}px,${y-95}px) scale(0) rotate(540deg)`,opacity:0}],{duration:500,easing:'ease-in',fill:'both'}).finished.catch(()=>{});
   el.remove();
  },
@@ -845,7 +846,7 @@ const ANIM={
   document.body.append(el);snd.kheles();
   if(RM){el.style.transform=`translate(${tx}px,${ty}px)`}
   else await el.animate([{transform:`translate(${x-100}px,${y-100}px) scale(0) rotate(30deg)`,opacity:0},{transform:`translate(${tx}px,${ty}px) scale(1.15) rotate(-6deg)`,opacity:1,offset:.6},{transform:`translate(${tx}px,${ty}px) scale(1)`,opacity:1}],{duration:600,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'both'}).finished.catch(()=>{});
-  await sleep(2000);
+  await sleep(1400);
   if(!RM)await el.animate([{transform:`translate(${tx}px,${ty}px) scale(1)`,opacity:1},{transform:`translate(${x-100}px,${y-100}px) scale(0) rotate(-30deg)`,opacity:0}],{duration:400,easing:'ease-in',fill:'both'}).finished.catch(()=>{});
   el.remove();
  },
@@ -857,7 +858,7 @@ const ANIM={
   document.body.append(el);snd.magic();
   if(RM){el.style.transform=`translate(${tx}px,${ty}px)`}
   else await el.animate([{transform:`translate(${x-95}px,${y-95}px) scale(0) rotate(-360deg)`,opacity:0},{transform:`translate(${tx}px,${ty}px) scale(1.2) rotate(15deg)`,opacity:1,offset:.6},{transform:`translate(${tx}px,${ty}px) scale(1) rotate(0)`,opacity:1}],{duration:700,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'both'}).finished.catch(()=>{});
-  await sleep(1900);
+  await sleep(1300);
   if(!RM)await el.animate([{transform:`translate(${tx}px,${ty}px) scale(1)`,opacity:1,filter:'none'},{transform:`translate(${tx}px,${ty-40}px) scale(1.4)`,opacity:0,filter:'blur(6px)'}],{duration:450,easing:'ease-in',fill:'both'}).finished.catch(()=>{});
   el.remove();
  },
@@ -883,7 +884,7 @@ const ANIM={
   document.body.append(el);snd.laugh();
   const k=[{transform:`translate(${x-85}px,${y-85}px) scale(0) rotate(-200deg)`},{transform:`translate(${tx}px,${ty}px) scale(1.15) rotate(10deg)`,offset:.55},{transform:`translate(${tx}px,${ty}px) scale(1) rotate(0)`}];
   if(RM){el.style.transform=`translate(${tx}px,${ty}px)`}else await el.animate(k,{duration:550,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'both'}).finished.catch(()=>{});
-  await sleep(1700);
+  await sleep(1200);
   if(!RM)await el.animate([{transform:`translate(${tx}px,${ty}px) scale(1)`,opacity:1},{transform:`translate(${x-85}px,${y-85}px) scale(0) rotate(180deg)`,opacity:0}],{duration:400,easing:'ease-in',fill:'both'}).finished.catch(()=>{});
   el.remove();
  },
@@ -895,7 +896,7 @@ const ANIM={
   const w=el.offsetWidth,h=el.offsetHeight;el.style.left=(bs.left+bs.width/2-w/2)+'px';el.style.top=Math.max(8,bs.top+bs.height/2-h/2)+'px';
   snd.knock();
   if(!RM)el.animate([{transform:'scale(.3) rotate(-6deg)',opacity:0},{transform:'scale(1.05)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:450,easing:'ease-out'});
-  await sleep(2600);
+  await sleep(1900);
   if(!RM)await el.animate([{opacity:1},{opacity:0,transform:'scale(.8)'}],{duration:300,fill:'both'}).finished.catch(()=>{});
   el.remove();
  }
@@ -952,7 +953,7 @@ async function land(p,opts={}){
   const deck=deckOf(s.t),idx=deck.shift(),c=(s.t==='chance'?CHANCE:CHEST)[idx];
   render();await anim('magic',p.pos);
   G.msg={k:s.t,h:s.t==='chance'?'Chance':'Caisse commune',t:c.x};log(`${G.msg.h} : ${c.x}`);
-  sfx('card');render();await sleep(1500);
+  sfx('card');render();await sleep(1100);
   if(c.keep){p.jailCards.push({t:s.t,i:idx});return}
   deck.push(idx);await c.f(p);await fxWait();
  }
@@ -987,7 +988,7 @@ async function rollDice(){
   for(let n=0;n<fr;n++){G.dice=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];render();await sleep(STEP()>200?85:65)}
   rolling=false;G.dice=[a,b];render();await sleep(250);
   await doRoll(a,b);
- }finally{busy=false;rolling=false;render()}
+ }finally{busy=false;rolling=false;if(!G.auto&&G.settings.timer)G.timeLeft=Math.max(G.timeLeft,G.settings.timer);render()}
 }
 function nextTurn(){
  let n=G.cur;do{n=(n+1)%G.players.length}while(G.players[n].bankrupt);
@@ -1165,21 +1166,37 @@ function centerHTML(){
   <div class="ctl">Vitesse ${[[260,'🐢 Lente'],[170,'🚶 Normale'],[90,'🐇 Rapide']].map(([v,l])=>`<button class="${STEP()===v?'on':''}" data-ui="speed" data-v="${v}">${l}</button>`).join('')}
   <button data-ui="bg" title="Changer la couleur du fond">🎨 Fond : ${BGS[bgIdx()].n}</button></div></div>`;
 }
+const lastHTML={};
+function setHTML(sel,h){if(lastHTML[sel]===h&&$(sel).innerHTML)return;lastHTML[sel]=h;$(sel).innerHTML=h}
 function render(){
  if(!G)return;
  $('#board').style.setProperty('--st',Math.max(120,STEP()+40)+'ms');
- $('#board').innerHTML=S.map((_,i)=>cellHTML(i)).join('')+centerHTML();
- $('#players').innerHTML=`<h2 style="font-size:22px;margin:0 0 6px">Joueurs</h2>`+G.players.map(p=>{
+ setHTML('#board',S.map((_,i)=>cellHTML(i)).join('')+centerHTML());
+ setHTML('#players',`<h2 style="font-size:22px;margin:0 0 6px">Joueurs</h2>`+G.players.map(p=>{
   const chips=owned(p.id).map(i=>`<span class="chip" style="background:${S[i].g?GROUPS[S[i].g].c:'#777'};${G.props[i].mort?'opacity:.35':''}" title="${esc(S[i].n)}"></span>`).join('');
   const tags=[isOnline()&&!p.bankrupt&&!isOn(p.id)?'<span class="off">⚪ hors ligne</span>':'',p.inJail?'🔒 en prison':'',p.jailCards.length?`🎟️ ${p.jailCards.length} carte(s)`:'',p.bankrupt?'faillite':esc(S[p.pos].n)].filter(Boolean).join(' · ');
   return `<div class="pl${p.id===G.cur&&G.over<0?' cur':''}${p.bankrupt?' dead':''}" data-pid="${p.id}" data-mod="manage" data-a="${p.id}" tabindex="0" role="button">${pawnHTML(p)}<div style="flex:1;min-width:0"><div class="nmx">${esc(p.name)}${isOnline()&&p.id===net.me?'<span class="tagme">toi</span>':''}</div><small>${tags}</small><div class="chips">${chips}</div></div><div class="mn${p.money<0?' neg':''}">${fmt(p.money)}</div></div>`}).join('')
-  +(G.settings.parking?`<small style="color:var(--muted);display:block;margin-top:6px">Cagnotte du WC Rachelle : <b>${fmt(G.pot)}</b></small>`:'');
- $('#log').innerHTML=`<h2 style="font-size:20px;margin:0 0 6px">Journal</h2>`+G.log.map(t=>`<div${t.startsWith('—')?' class="sep"':''}>${esc(t)}</div>`).join('');
+  +(G.settings.parking?`<small style="color:var(--muted);display:block;margin-top:6px">Cagnotte du WC Rachelle : <b>${fmt(G.pot)}</b></small>`:''));
+ setHTML('#log',`<h2 style="font-size:20px;margin:0 0 6px">Journal</h2>`+G.log.map(t=>`<div${t.startsWith('—')?' class="sep"':''}>${esc(t)}</div>`).join(''));
  $('#saveBtn').hidden=isClient();$('#rankBtn').hidden=isClient();
  const fx=FX.splice(0);playFx(fx);updTimer();
  syncShared();
- if(isHost())bcast({t:'state',G:Object.assign({},G,{log:G.log.slice(0,40)}),busy,rolling,hop:hopId,fx,on:onlineIds()});
+ if(isHost())hostSync(fx);
  try{if(isHost())localStorage.setItem(HKEY,JSON.stringify({code:net.code,me:net.me,G}));else if(!isClient())localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}
+}
+/* envoi réseau optimisé : pendant les déplacements on n'envoie que l'essentiel (petit message),
+   l'état complet est regroupé et envoyé au plus toutes les 80 ms */
+let syncTimer=null,syncFx=[];
+function hostSync(fx){
+ if(!Object.keys(net.conns).length&&!net.lobby.some(e=>e.conn))return;
+ if(busy){
+  bcast({t:'lt',pos:G.players.map(p=>p.pos),money:G.players.map(p=>p.money),jail:G.players.map(p=>p.inJail),dice:G.dice,msg:G.msg,cur:G.cur,pot:G.pot,busy,rolling,hop:hopId,fx});
+  return;
+ }
+ syncFx=syncFx.concat(fx);
+ if(syncTimer)return;
+ syncTimer=setTimeout(()=>{syncTimer=null;const f=syncFx;syncFx=[];
+  bcast({t:'state',G:Object.assign({},G,{log:G.log.slice(0,40)}),busy,rolling,hop:hopId,fx:f,on:onlineIds()})},80);
 }
 function syncShared(){
  let want=null;
@@ -1412,7 +1429,7 @@ document.addEventListener('click',e=>{
   if(k==='mute'){snd.toggle();render();return}
   if(k==='speed'){act('set','speed',+u.dataset.v);return}
   if(k==='bg'){act('set','bg',bgIdx()+1);return}
-  snd.unlock();act(k);return}
+  snd.unlock();if(isClient()&&['roll','buy','end','auction','payJail','useCard'].includes(k)){u.disabled=true;u.textContent+=' …'}act(k);return}
  const m=t.closest('[data-mod]');if(m&&!m.disabled){e.preventDefault();const num=v=>v!==undefined&&v!==''&&!isNaN(v)?+v:v;MOD[m.dataset.mod](num(m.dataset.a),num(m.dataset.b));return}
  const c=t.closest('[data-prop]');if(c){MOD.prop(+c.dataset.prop);return}
  if(t.id==='modal'&&ctx&&!['auction','trade','bk','offer'].includes(ctx.k))closeModal();
